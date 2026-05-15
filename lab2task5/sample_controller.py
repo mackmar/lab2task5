@@ -58,6 +58,7 @@ class SampleControllerAsync(Node):
         self.touchPin_Right = 16
         self.touchPin_Back  = 2
 
+        # Address of the image files to display
         self.img_address = "/home/ubuntu/ros2_ws/src/lab2task5/lab2task5/img"
 
         # Use GPIO number but not PIN number
@@ -130,8 +131,15 @@ class SampleControllerAsync(Node):
         # Display it on Pupper's LCD dis
         self.disp.show_image(newFileLoc)
 
-    def task4(self):
+    ###
+    # Name: task5
+    # Purpose: read GPIO values from touch sensor, then move and look based on them
+    # Arguments:  self (reference the current class)
+    ###
+    
+    def task5(self):
         while True:
+            # declare GPIO values
             touchValue_Front = GPIO.input(self.touchPin_Front)
             touchValue_Back = GPIO.input(self.touchPin_Back)
             touchValue_Left = GPIO.input(self.touchPin_Left)
@@ -139,26 +147,31 @@ class SampleControllerAsync(Node):
 
             display_string = ''
 
+            # When the front sensor is touched, move and look forward
             if not touchValue_Front:
                 display_string += ' Front'
                 self.send_move_request("move_forward")
                 self.show_face(self.img_address+"/forwardeyes.png")
 
+            # When the back sensor is touched, move back and look down
             if not touchValue_Back:
                 display_string += ' Back'
                 self.send_move_request("move_backward")
                 self.show_face(self.img_address+"/downeyes.png")
 
+            # When the right sensor is touched, move and look right
             if not touchValue_Right:
                 display_string += ' Right'
                 self.send_move_request("move_right")
                 self.show_face(self.img_address+"/righteyes.jpg")
 
+            # When the left sensor is touched, move and look left
             if not touchValue_Left:
                 display_string += ' Left'
                 self.send_move_request("move_left")
                 self.show_face(self.img_address+"/lefteyes.png")
 
+            # When none of the sensors are touched, don't move and look sleepy
             if display_string == '':
                 display_string = 'No button touched'
                 self.show_face(self.img_address+"/sleepyeyes.jpg")
@@ -169,14 +182,14 @@ class SampleControllerAsync(Node):
 
 ###
 # Name: Main
-# Purpose: Main function. Going to try to have the robot dance salsa. 
+# Purpose: Main function. Have the robot move and look depending on touch.  
 #####
 def main():
     rclpy.init()
     sample_controller = SampleControllerAsync()
 
-    # send commands to do the conga dance
-    sample_controller.task4()
+    # send commands to make the robot move and look based on touch
+    sample_controller.task5()
 
     # This spins up a client node, checks if it's done, throws an exception of there's an issue
     # (Probably a bit redundant with other code and can be simplified. But right now it works, so ¯\_(ツ)_/¯)
